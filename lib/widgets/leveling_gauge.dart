@@ -45,24 +45,25 @@ class LevelingGauge extends StatelessWidget {
             ? 'assets/images/car${carType}h.webp' // Side view
             : 'assets/images/car${carType}w.webp'; // Back view
 
-        // JS Logic for wheel rotation and image states
+        // Height difference calculation with minimum step rule:
+        // cm: 0.5cm minimum unit/step; inch: 0.2 inch minimum unit/step
         double l = viewMode == 1 ? height : width;
         double hSigned = l * (math.sin(angle * math.pi / 180.0));
-        double nums = double.parse(hSigned.toStringAsFixed(2));
+        double step = unit == 1 ? 0.5 : 0.2;
+        int steps = (hSigned / step).round();
+        double nums = steps * step;
+        if (nums.abs() < 1e-6) {
+          nums = 0.0;
+        } else {
+          nums = double.parse(nums.toStringAsFixed(1));
+        }
 
-        // Clamp nums according to JS limits
+        // Clamp nums according to dial limits (12.5cm or 5.0")
         double limit = unit == 1 ? 12.5 : 5.0;
-
-        // Calculate the rotational percentage
-        double magnitudeScale = nums.abs() / limit;
-        if (magnitudeScale > 1.0) magnitudeScale = 1.0;
-        double sign = nums < 0 ? -1.0 : 1.0;
-
-        // Clamped nums values directly match original JS variables
         if (nums <= -limit) nums = -limit;
         if (nums >= limit) nums = limit;
 
-        // JS geometric fw rotation calculation (maximum ~26.25 degrees)
+        // JS geometric fw rotation calculation (maximum ~29 degrees)
         double fw = unit == 1 ? (nums * 5.8 / 2.5) : (nums * 5.8);
 
         // Use EXACT pure fw as naturally configured by JS for the needle limits

@@ -203,9 +203,17 @@ class _HomeScreenState extends State<HomeScreen>
             : (_viewMode == 2 ? orientation.roll : 0);
 
         double lengthForMode = _viewMode == 1 ? storage.height : storage.width;
-        double hAbsVal = _viewMode == 3
+        double hRaw = _viewMode == 3
             ? 0.0
             : orientation.calculateHighDifference(currentAngle, lengthForMode);
+        double step = storage.unit == 1 ? 0.5 : 0.2;
+        int steps = (hRaw / step).round();
+        double hAbsVal = steps * step;
+        if (hAbsVal < 1e-6) {
+          hAbsVal = 0.0;
+        } else {
+          hAbsVal = double.parse(hAbsVal.toStringAsFixed(1));
+        }
 
         return SingleChildScrollView(
           child: Padding(
@@ -575,7 +583,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (hAbs == 0) {
       return "${hAbs.toStringAsFixed(0)}$unitStr";
     }
-    return "${hAbs.toStringAsFixed(2)}$unitStr";
+    return "${hAbs.toStringAsFixed(1)}$unitStr";
   }
 
   String _getLabelLeft(int mode) {
