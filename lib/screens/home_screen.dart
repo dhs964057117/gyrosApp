@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:gyros_app/screens/privacy_policy_page.dart';
 import 'package:provider/provider.dart';
@@ -13,7 +12,6 @@ import 'package:torch_light/torch_light.dart';
 
 import 'contact_us_page.dart';
 import 'settings_screen.dart';
-import 'bluetooth_scan_screen.dart';
 import 'user_manual_screen.dart';
 import 'test_screen.dart';
 import 'package:flutter/foundation.dart';
@@ -538,14 +536,8 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _disconnect(BleService ble, StorageService storage) async {
-    await ble.disconnect();
     storage.deviceId = null;
-    if (!mounted) return;
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => const BluetoothScanScreen()),
-      (route) => false,
-    );
+    await ble.disconnect();
   }
 
   void _jiaozhun(BuildContext context) {
